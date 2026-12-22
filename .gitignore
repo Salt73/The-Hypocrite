@@ -1,0 +1,23 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Cached large ONNX neural weights (keep tiny 227 KB yunet.onnx tracked for 100% offline face detection)
+models/*.onnx
+!models/yunet.onnx
+models/*.part
+outputs/
+temp_jobs/
+prototype/
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

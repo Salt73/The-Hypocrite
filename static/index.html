@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>The Hypocrite — Face &amp; Voice Studio</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --panel: #111114;
+    --surface: #17171c;
+    --surface-hover: #1e1e24;
+    --border: #26262e;
+    --border-gold: rgba(208, 164, 86, 0.42);
+    --gold: #d0a456;
+    --gold-light: #e7c680;
+    --gold-dim: rgba(208, 164, 86, 0.12);
+    --text: #f2f0eb;
+    --muted: #8e8d96;
+    --success: #36b37e;
+    --danger: #d9534f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 9, 11, 0.92);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .brand-text h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+  }
+
+  .brand-text p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .status-chip .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .status-chip strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .top-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .top-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+
+  .top-btn.ready {
+    border-color: rgba(54, 179, 126, 0.5);
+    color: #82e0b8;
+  }
+
+  /* Mode Switcher */
+  .topbar-modes {
+    max-width: 1260px;
+    margin: 20px auto 0;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .seg-btn:hover {
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    background: var(--gold);
+    color: #09090b;
+  }
+
+  .workspace {
+    max-width: 1260px;
+    margin: 16px auto 40px;
+    padding: 0 28px;
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-head h2 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .sub-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px;
+    margin-bottom: 16px;
+  }
+
+  .sub-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .sub-toggle button.active {
+    background: var(--surface);
+    color: var(--gold-light);
+    border: 1px solid var(--border-gold);
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .step-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .step-index {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .opt-tag {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .dropzone {
+    border: 1px dashed #383844;
+    border-radius: 7px;
+    padding: 14px 12px;
+    text-align: center;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .dz-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .dz-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .thumb {
+    max-height: 96px;
+    max-width: 100%;
+    border-radius: 6px;
+    margin-top: 8px;
+    border: 1px solid var(--border-gold);
+    display: none;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    text-align: center;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn.primary-outline {
+    border-color: var(--border-gold);
+    background: var(--gold-dim);
+    color: var(--gold-light);
+  }
+
+  .consent-line {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    margin: 12px 2px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .consent-line input {
+    margin-top: 3px;
+    accent-color: var(--gold);
+  }
+
+  .run-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--gold);
+    color: #09090b;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  .run-btn:hover:not(:disabled) {
+    background: var(--gold-light);
+  }
+
+  .run-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  /* Viewport */
+  .viewport {
+    aspect-ratio: 16 / 10;
+    border-radius: 9px;
+    background: #060608;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .idle-emblem {
+    width: 132px;
+    height: 132px;
+    object-fit: contain;
+    opacity: 0.88;
+  }
+
+  .idle-caption {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 75%;
+  }
+
+  .stage-media {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+    background: #050507;
+  }
+
+  .wm-preview {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px 5px 6px;
+    border-radius: 999px;
+    background: rgba(9, 9, 11, 0.86);
+    border: 1px solid var(--border-gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: var(--gold-light);
+    pointer-events: none;
+  }
+
+  .wm-preview img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .notice {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    display: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .notice.err {
+    display: block;
+    border-color: rgba(217, 83, 79, 0.6);
+    color: #f2a3a0;
+    background: rgba(217, 83, 79, 0.1);
+  }
+
+  .notice.ok {
+    display: block;
+    border-color: rgba(54, 179, 126, 0.5);
+    color: #9be7c6;
+    background: rgba(54, 179, 126, 0.08);
+  }
+
+  .pipeline {
+    margin-top: 14px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+    transition: width 0.25s ease;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .p-item {
+    text-align: center;
+    padding: 7px 6px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .p-item.active {
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+
+  .p-item.done {
+    border-color: rgba(54, 179, 126, 0.5);
+    color: #82e0b8;
+  }
+
+  /* Unmask Report */
+  .report-card {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .report-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .verdict-text {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--gold-light);
+  }
+
+  .meter {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #36b37e 0%, #d0a456 50%, #d9534f 100%);
+    position: relative;
+    margin: 12px 0 14px;
+  }
+
+  .needle {
+    position: absolute;
+    top: -4px;
+    left: 10%;
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background: #fff;
+    transition: left 0.35s ease;
+  }
+
+  .clues {
+    list-style: none;
+    display: grid;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .clues li strong {
+    color: var(--text);
+  }
+
+  footer {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 0 28px 28px;
+    color: var(--muted);
+    font-size: 11.5px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    padding: 16px;
+  }
+
+  .backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    max-width: 500px;
+    width: 100%;
+    padding: 20px;
+  }
+
+  .modal h3 {
+    font-size: 15px;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+
+  .cam-view {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #000;
+    border-radius: 8px;
+    margin: 10px 0;
+    object-fit: cover;
+  }
+
+  .url-box {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--gold-light);
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    text-align: center;
+    margin: 10px 0;
+  }
+
+  .hide { display: none !important; }
+
+  @media (max-width: 960px) {
+    .workspace { grid-template-columns: 1fr; padding: 0 16px; }
+    .topbar-modes { padding: 0 16px; }
+    header { padding: 12px 16px; }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { padding: 0 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="The Hypocrite" class="brand-logo">
+    <div class="brand-text">
+      <h1>The Hypocrite</h1>
+      <p>Face &amp; Voice Synthesis Studio</p>
+    </div>
+  </div>
+
+  <div class="header-controls">
+    <span class="status-chip"><span class="dot"></span> <span id="gpuLabel">Checking hardware...</span></span>
+    <button class="top-btn" id="neuralBtn" onclick="downloadNeuralModels()" title="Download or verify InSwapper-128 &amp; ArcFace ONNX weights">Neural Weights</button>
+    <button class="top-btn" onclick="togglePhoneModal(true)">Mobile Wi-Fi</button>
+  </div>
+</header>
+
+<div class="topbar-modes">
+  <div class="segmented">
+    <button class="seg-btn active" id="tabImpersonate" onclick="switchMode('impersonate')">Impersonate</button>
+    <button class="seg-btn" id="tabUnmask" onclick="switchMode('unmask')">Unmask Detector</button>
+  </div>
+  <span class="badge" id="modeHint">Face replacement, voice transfer &amp; provenance watermarking</span>
+</div>
+
+<main class="workspace">
+  <!-- Controls Column -->
+  <section class="panel">
+    <div id="impersonatePane">
+      <div class="panel-head">
+        <h2>Input Configuration</h2>
+        <span class="badge" id="mediaBadge">Photo Mode</span>
+      </div>
+
+      <div class="sub-toggle">
+        <button id="btnPhotoMode" class="active" onclick="setMediaType('photo')">Photo</button>
+        <button id="btnVideoMode" onclick="setMediaType('video')">Video + Voice</button>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-label"><span class="step-index">1</span> <span id="step1Label">Source Performance (Your Photo)</span></div>
+        </div>
+        <div class="dropzone" id="dzSource" onclick="document.getElementById('srcFile').click()">
+          <div class="dz-title" id="srcName">Drop photo or video here, or click to select</div>
+          <div class="dz-hint">Supports PNG, JPG, WEBP, MP4, WEBM, MOV</div>
+          <img id="srcThumb" class="thumb" alt="Source preview">
+        </div>
+        <input type="file" id="srcFile" accept="image/*,video/*" class="hide" onchange="onFilePicked('source', this.files[0])">
+        <div class="btn-row">
+          <button class="btn" onclick="openCamera('source')">Use Camera</button>
+          <button class="btn" onclick="document.getElementById('srcFile').click()">Browse File</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-label"><span class="step-index">2</span> <span>Target Face (Identity to Apply)</span></div>
+        </div>
+        <div class="dropzone" id="dzMask" onclick="document.getElementById('targetFaceFile').click()">
+          <div class="dz-title" id="faceName">Select a clear front-facing photo or video</div>
+          <div class="dz-hint">Even lighting and unobstructed facial features produce clean alignment</div>
+          <img id="faceThumb" class="thumb" alt="Target preview">
+        </div>
+        <input type="file" id="targetFaceFile" accept="image/*,video/*" class="hide" onchange="onFilePicked('mask', this.files[0])">
+        <div class="btn-row">
+          <button class="btn" onclick="openCamera('mask')">Capture Face</button>
+          <button class="btn" onclick="document.getElementById('targetFaceFile').click()">Browse File</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-label"><span class="step-index">3</span> <span>Voice Reference</span></div>
+          <span class="opt-tag">Optional &middot; Video</span>
+        </div>
+        <div class="dropzone" id="dzVoice" onclick="document.getElementById('voiceFile').click()">
+          <div class="dz-title" id="voiceName">Select 5–20s audio or video of target speaker</div>
+          <div class="dz-hint">Matches vocal pitch (F0) and spectral timbre to your video speech</div>
+        </div>
+        <input type="file" id="voiceFile" accept="audio/*,video/*" class="hide" onchange="onFilePicked('voice', this.files[0])">
+      </div>
+
+      <label class="consent-line">
+        <input type="checkbox" id="consentChk" checked>
+        <span>I have permission from the pictured/recorded person. Outputs include visible and cryptographic watermarks.</span>
+      </label>
+
+      <button class="run-btn" id="wearMaskBtn" onclick="startImpersonate()">Generate Output</button>
+    </div>
+
+    <!-- Unmask Controls -->
+    <div id="unmaskPane" class="hide">
+      <div class="panel-head">
+        <h2>Forensic Verification</h2>
+        <span class="badge">Image &amp; Video</span>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-label"><span class="step-index">1</span> <span>Media File to Inspect</span></div>
+        </div>
+        <div class="dropzone" id="dzUnmask" onclick="document.getElementById('unmaskFile').click()">
+          <div class="dz-title" id="unmaskName">Drop an image or video to test for synthetic artifacts</div>
+          <div class="dz-hint">Checks cryptographic LSB watermark, container metadata, boundary seams &amp; frame jitter</div>
+          <img id="unmaskThumb" class="thumb" alt="Suspect media">
+        </div>
+        <input type="file" id="unmaskFile" accept="image/*,video/*" class="hide" onchange="onFilePicked('unmask', this.files[0])">
+        <div class="btn-row">
+          <button class="btn" onclick="document.getElementById('unmaskFile').click()">Browse File</button>
+          <button class="btn" onclick="openCamera('unmask')">Use Camera</button>
+        </div>
+      </div>
+
+      <button class="run-btn" id="unmaskBtn" onclick="startUnmask()">Analyze Media</button>
+    </div>
+  </section>
+
+  <!-- Output Viewport Column -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="stageHeading">Output Preview</h2>
+      <span class="badge" id="statusPill">Idle</span>
+    </div>
+
+    <div class="viewport" id="stageBox">
+      <img src="logo.png" alt="The Hypocrite Emblem" class="idle-emblem" id="heroMasks">
+      <img id="stageImg" class="stage-media" alt="Generated output">
+      <video id="stageVid" class="stage-media" controls playsinline></video>
+      <p class="idle-caption" id="stageCaption">
+        Add your source media (Step 1) and target face (Step 2), then click <strong>Generate Output</strong>.
+      </p>
+
+      <div class="wm-preview" id="watermarkBadge">
+        <img src="logo.png" alt="logo">
+        <span>THE HYPOCRITE</span>
+      </div>
+    </div>
+
+    <div id="feedbackBanner" class="notice"></div>
+
+    <div id="impersonateOut" class="pipeline">
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <div class="steps-grid">
+        <div class="p-item" id="st1">1. Landmarks</div>
+        <div class="p-item" id="st2">2. Face Synthesis</div>
+        <div class="p-item" id="st3">3. Voice Match</div>
+        <div class="p-item" id="st4">4. Watermark</div>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn primary-outline" id="downloadBtn" disabled onclick="downloadResult()">Download Output</button>
+        <button class="btn" id="verifyBtn" disabled onclick="sendOutputToUnmask()">Verify in Unmask</button>
+        <button class="btn" onclick="resetStage()">Reset</button>
+      </div>
+    </div>
+
+    <div id="unmaskOut" class="report-card hide">
+      <div class="report-top">
+        <span class="verdict-text" id="verdictTitle">AWAITING MEDIA</span>
+        <span class="badge" id="verdictScore">Synthetic Probability: --%</span>
+      </div>
+      <div class="meter"><div class="needle" id="verdictNeedle" style="left:10%"></div></div>
+      <ul class="clues" id="clueList">
+        <li>&bull; Select an image or video and click <strong>Analyze Media</strong>.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>The Hypocrite Studio &middot; CC BY-NC-SA 4.0 (Non-Commercial)</span>
+  <span>All outputs carry visible &amp; steganographic provenance watermarks</span>
+</footer>
+
+<!-- Live Camera Modal -->
+<div class="backdrop" id="camModal">
+  <div class="modal">
+    <h3 id="camTitle">Camera Capture</h3>
+    <p style="font-size:12px;color:var(--muted)" id="camHint">Capture a still photo or record a video clip from your device camera.</p>
+    <video id="camStream" class="cam-view" autoplay playsinline muted></video>
+    <canvas id="camCanvas" class="hide"></canvas>
+    <div class="btn-row">
+      <button class="btn primary-outline" onclick="snapPhoto()">Capture Photo</button>
+      <button class="btn" id="recVideoBtn" onclick="toggleVideoRecord()">Record Video</button>
+      <button class="btn" onclick="closeCamera()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Wi-Fi Modal -->
+<div class="backdrop" id="phoneModal">
+  <div class="modal">
+    <h3>Open on Mobile Phone</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:6px">
+      Connect your phone to the same Wi-Fi network as this computer and open:
+    </p>
+    <div class="url-box" id="lanUrlBox">http://localhost:8765</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">
+      Processing runs on this computer's GPU while your phone browser captures photos, videos, or audio directly.
+    </p>
+    <button class="btn" style="width:100%" onclick="togglePhoneModal(false)">Close</button>
+  </div>
+</div>
+
+<script>
+  const filesState = { source: null, mask: null, voice: null, unmask: null };
+  let lastOutputUrl = null;
+  let lastOutputBlobName = null;
+  let activeStream = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let isRecording = false;
+  let camTarget = 'source';
+
+  async function refreshServerStatus() {
+    try {
+      const r = await fetch('/api/status');
+      const d = await r.json();
+      document.getElementById('gpuLabel').innerHTML = 'Hardware: <strong>' + d.gpu + '</strong>';
+      document.getElementById('lanUrlBox').textContent = d.lan_url;
+      const nb = document.getElementById('neuralBtn');
+      if (d.neural_ready) {
+        nb.textContent = '✓ Neural Engine Ready';
+        nb.classList.add('ready');
+      } else {
+        nb.textContent = 'Download Neural Weights';
+        nb.classList.remove('ready');
+      }
+    } catch (_) {
+      document.getElementById('gpuLabel').textContent = 'Connecting to server...';
+    }
+  }
+  refreshServerStatus();
+
+  [
+    ['dzSource', 'source'],
+    ['dzMask', 'mask'],
+    ['dzVoice', 'voice'],
+    ['dzUnmask', 'unmask']
+  ].forEach(([dzId, slot]) => {
+    const el = document.getElementById(dzId);
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('dragover'); });
+    el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      el.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        onFilePicked(slot, e.dataTransfer.files[0]);
+      }
+    });
+  });
+
+  function switchMode(mode) {
+    const imp = mode === 'impersonate';
+    document.getElementById('tabImpersonate').classList.toggle('active', imp);
+    document.getElementById('tabUnmask').classList.toggle('active', !imp);
+    document.getElementById('impersonatePane').classList.toggle('hide', !imp);
+    document.getElementById('unmaskPane').classList.toggle('hide', imp);
+    document.getElementById('impersonateOut').classList.toggle('hide', !imp);
+    document.getElementById('unmaskOut').classList.toggle('hide', imp);
+    document.getElementById('watermarkBadge').style.display = (imp && !lastOutputUrl) ? 'flex' : 'none';
+    document.getElementById('stageHeading').textContent = imp ? 'Output Preview' : 'Inspection Preview';
+    document.getElementById('modeHint').textContent = imp
+      ? 'Face replacement, voice transfer & provenance watermarking'
+      : 'Cryptographic watermark verification & facial boundary forensics';
+    document.getElementById('statusPill').textContent = 'Idle';
+    showBanner('', '');
+  }
+
+  function setMediaType(type) {
+    document.getElementById('btnPhotoMode').classList.toggle('active', type === 'photo');
+    document.getElementById('btnVideoMode').classList.toggle('active', type === 'video');
+    document.getElementById('step1Label').textContent =
+      type === 'photo' ? 'Source Performance (Your Photo)' : 'Source Performance (Your Video)';
+    document.getElementById('mediaBadge').textContent =
+      type === 'photo' ? 'Photo Mode' : 'Video + Voice Mode';
+  }
+
+  function onFilePicked(slot, file) {
+    if (!file) return;
+    filesState[slot] = file;
+    const labelMap = { source: 'srcName', mask: 'faceName', voice: 'voiceName', unmask: 'unmaskName' };
+    const thumbMap = { source: 'srcThumb', mask: 'faceThumb', unmask: 'unmaskThumb' };
+    document.getElementById(labelMap[slot]).textContent = '✓ ' + file.name;
+
+    if (slot === 'source') {
+      setMediaType(file.type.startsWith('video/') ? 'video' : 'photo');
+    }
+
+    if (thumbMap[slot] && file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file);
+      const th = document.getElementById(thumbMap[slot]);
+      th.src = url;
+      th.style.display = 'inline-block';
+      if (slot === 'source' || slot === 'unmask') showStageMedia(url, 'image', true);
+    } else if ((slot === 'source' || slot === 'unmask') && file.type.startsWith('video/')) {
+      showStageMedia(URL.createObjectURL(file), 'video', true);
+    }
+  }
+
+  function showStageMedia(url, kind, isInputPreview) {
+    document.getElementById('heroMasks').style.display = 'none';
+    document.getElementById('stageCaption').style.display = 'none';
+    const img = document.getElementById('stageImg');
+    const vid = document.getElementById('stageVid');
+    if (kind === 'video') {
+      img.style.display = 'none';
+      vid.src = url;
+      vid.style.display = 'block';
+    } else {
+      vid.pause();
+      vid.style.display = 'none';
+      img.src = url;
+      img.style.display = 'block';
+    }
+    document.getElementById('watermarkBadge').style.display = isInputPreview ? 'flex' : 'none';
+  }
+
+  function showBanner(msg, cls) {
+    const b = document.getElementById('feedbackBanner');
+    if (!msg) {
+      b.className = 'notice';
+      b.textContent = '';
+      return;
+    }
+    b.className = 'notice ' + cls;
+    b.textContent = msg;
+  }
+
+  function setPipelineSteps(activeStep, allDone) {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('st' + i);
+      if (allDone || i < activeStep) el.className = 'p-item done';
+      else if (i === activeStep) el.className = 'p-item active';
+      else el.className = 'p-item';
+    }
+  }
+
+  async function startImpersonate() {
+    showBanner('', '');
+    if (!filesState.source) {
+      showBanner('Select or capture your source photo/video in Step 1.', 'err');
+      return;
+    }
+    if (!filesState.mask) {
+      showBanner('Select or capture the target face in Step 2.', 'err');
+      return;
+    }
+    if (!document.getElementById('consentChk').checked) {
+      showBanner('Confirm the permission checkbox before generating output.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('wearMaskBtn');
+    btn.disabled = true;
+    document.getElementById('downloadBtn').disabled = true;
+    document.getElementById('verifyBtn').disabled = true;
+    setPipelineSteps(1, false);
+    document.getElementById('progFill').style.width = '10%';
+    document.getElementById('statusPill').textContent = 'Uploading...';
+
+    const fd = new FormData();
+    fd.append('source_file', filesState.source);
+    fd.append('mask_file', filesState.mask);
+    if (filesState.voice) fd.append('voice_file', filesState.voice);
+    fd.append('consent_confirmed', 'true');
+
+    try {
+      const res = await fetch('/api/impersonate', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Generation failed');
+      pollJob(data.job_id, false);
+    } catch (err) {
+      btn.disabled = false;
+      showBanner(err.message, 'err');
+      document.getElementById('statusPill').textContent = 'Error';
+    }
+  }
+
+  async function downloadNeuralModels() {
+    showBanner('Downloading neural ONNX face-swap models (~550 MB, one-time setup)...', 'ok');
+    try {
+      const res = await fetch('/api/models/download', { method: 'POST' });
+      const data = await res.json();
+      pollJob(data.job_id, true);
+    } catch (err) {
+      showBanner('Model download error: ' + err.message, 'err');
+    }
+  }
+
+  async function pollJob(jobId, isModelDownload) {
+    try {
+      const res = await fetch('/api/jobs/' + jobId);
+      const job = await res.json();
+      document.getElementById('progFill').style.width = (job.progress || 0) + '%';
+      document.getElementById('statusPill').textContent = job.message || 'Processing...';
+      setPipelineSteps(job.step || 1, job.state === 'done');
+
+      if (job.state === 'running') {
+        setTimeout(() => pollJob(jobId, isModelDownload), 450);
+        return;
+      }
+
+      document.getElementById('wearMaskBtn').disabled = false;
+      if (job.state === 'error') {
+        showBanner(job.message, 'err');
+        return;
+      }
+
+      if (isModelDownload) {
+        showBanner(job.message, 'ok');
+        refreshServerStatus();
+        return;
+      }
+
+      lastOutputUrl = job.output_url;
+      lastOutputBlobName = job.filename;
+      showStageMedia(job.output_url + '?t=' + Date.now(), job.media_kind, false);
+      document.getElementById('downloadBtn').disabled = false;
+      document.getElementById('verifyBtn').disabled = false;
+      const voiceSummary = job.voice_note ? (' · ' + job.voice_note) : '';
+      showBanner('✓ ' + job.message + voiceSummary, 'ok');
+    } catch (err) {
+      document.getElementById('wearMaskBtn').disabled = false;
+      showBanner('Connection lost while checking job status: ' + err.message, 'err');
+    }
+  }
+
+  function downloadResult() {
+    if (!lastOutputUrl) return;
+    const a = document.createElement('a');
+    a.href = lastOutputUrl + '?download=true';
+    a.download = lastOutputBlobName || 'hypocrite_output';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function sendOutputToUnmask() {
+    if (!lastOutputUrl) return;
+    const r = await fetch(lastOutputUrl);
+    const blob = await r.blob();
+    const file = new File([blob], lastOutputBlobName || 'output.png', { type: blob.type });
+    switchMode('unmask');
+    onFilePicked('unmask', file);
+    startUnmask();
+  }
+
+  async function startUnmask() {
+    showBanner('', '');
+    if (!filesState.unmask) {
+      showBanner('Select or capture an image or video first.', 'err');
+      return;
+    }
+    const btn = document.getElementById('unmaskBtn');
+    btn.disabled = true;
+    document.getElementById('statusPill').textContent = 'Analyzing...';
+
+    const fd = new FormData();
+    fd.append('suspect_file', filesState.unmask);
+
+    try {
+      const res = await fetch('/api/unmask', { method: 'POST', body: fd });
+      const rep = await res.json();
+      if (!res.ok) throw new Error(rep.detail || 'Analysis failed');
+
+      const vt = document.getElementById('verdictTitle');
+      vt.textContent = rep.verdict;
+      if (rep.fake_probability >= 70) vt.style.color = '#e06c68';
+      else if (rep.fake_probability >= 42) vt.style.color = '#e7c680';
+      else vt.style.color = '#57cc99';
+
+      document.getElementById('verdictScore').textContent = 'Synthetic Probability: ' + rep.fake_probability + '%';
+      document.getElementById('verdictNeedle').style.left = Math.min(97, Math.max(3, rep.fake_probability)) + '%';
+
+      const ul = document.getElementById('clueList');
+      ul.innerHTML = rep.clues.map(c => {
+        const marker = c.kind === 'flag' ? '[!]' : (c.kind === 'safe' ? '[OK]' : '[i]');
+        return '<li><strong>' + marker + ' ' + c.title + ':</strong> ' + c.detail + '</li>';
+      }).join('');
+      document.getElementById('statusPill').textContent = 'Complete';
+    } catch (err) {
+      showBanner(err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function resetStage() {
+    lastOutputUrl = null;
+    lastOutputBlobName = null;
+    document.getElementById('stageImg').style.display = 'none';
+    const vid = document.getElementById('stageVid');
+    vid.pause();
+    vid.style.display = 'none';
+    document.getElementById('heroMasks').style.display = 'block';
+    document.getElementById('stageCaption').style.display = 'block';
+    document.getElementById('watermarkBadge').style.display = 'flex';
+    document.getElementById('progFill').style.width = '0%';
+    document.getElementById('downloadBtn').disabled = true;
+    document.getElementById('verifyBtn').disabled = true;
+    setPipelineSteps(0, false);
+    showBanner('', '');
+    document.getElementById('statusPill').textContent = 'Idle';
+  }
+
+  async function openCamera(target) {
+    camTarget = target;
+    document.getElementById('camModal').classList.add('open');
+    document.getElementById('recVideoBtn').style.display = (target === 'mask') ? 'none' : 'inline-block';
+    try {
+      activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: target !== 'mask' });
+      document.getElementById('camStream').srcObject = activeStream;
+    } catch (_) {
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        document.getElementById('camStream').srcObject = activeStream;
+      } catch (err2) {
+        showBanner('Camera access unavailable (' + err2.message + '). Use Browse File instead.', 'err');
+        closeCamera();
+      }
+    }
+  }
+
+  function snapPhoto() {
+    const video = document.getElementById('camStream');
+    if (!video.videoWidth) return;
+    const canvas = document.getElementById('camCanvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const file = new File([blob], camTarget + '_capture.png', { type: 'image/png' });
+      onFilePicked(camTarget, file);
+      closeCamera();
+    }, 'image/png');
+  }
+
+  function toggleVideoRecord() {
+    if (!activeStream) return;
+    const btn = document.getElementById('recVideoBtn');
+    if (!isRecording) {
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(activeStream);
+      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const file = new File([blob], camTarget + '_recording.webm', { type: 'video/webm' });
+        onFilePicked(camTarget, file);
+        closeCamera();
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btn.textContent = 'Stop Recording';
+      document.getElementById('camHint').textContent = 'Recording in progress. Speak clearly, then click Stop Recording.';
+    } else {
+      isRecording = false;
+      btn.textContent = 'Record Video';
+      mediaRecorder.stop();
+    }
+  }
+
+  function closeCamera() {
+    if (isRecording && mediaRecorder) {
+      isRecording = false;
+      try { mediaRecorder.stop(); } catch (_) {}
+    }
+    document.getElementById('camModal').classList.remove('open');
+    document.getElementById('recVideoBtn').textContent = 'Record Video';
+    document.getElementById('camHint').textContent = 'Capture a still photo or record a video clip from your device camera.';
+    if (activeStream) {
+      activeStream.getTracks().forEach(t => t.stop());
+      activeStream = null;
+    }
+  }
+
+  function togglePhoneModal(open) {
+    document.getElementById('phoneModal').classList.toggle('open', open);
+  }
+</script>
+</body>
+</html>
