@@ -1168,16 +1168,26 @@
     camTarget = target;
     document.getElementById('camModal').classList.add('open');
     document.getElementById('recVideoBtn').style.display = (target === 'mask') ? 'none' : 'inline-block';
+    const hdVideo = {
+      facingMode: 'user',
+      width: { ideal: 1920 },
+      height: { ideal: 1080 }
+    };
     try {
-      activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: target !== 'mask' });
+      activeStream = await navigator.mediaDevices.getUserMedia({ video: hdVideo, audio: target !== 'mask' });
       document.getElementById('camStream').srcObject = activeStream;
     } catch (_) {
       try {
-        activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        activeStream = await navigator.mediaDevices.getUserMedia({ video: hdVideo, audio: false });
         document.getElementById('camStream').srcObject = activeStream;
-      } catch (err2) {
-        showBanner('Camera access unavailable (' + err2.message + '). Use Browse File instead.', 'err');
-        closeCamera();
+      } catch (__) {
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          document.getElementById('camStream').srcObject = activeStream;
+        } catch (err3) {
+          showBanner('Camera access unavailable (' + err3.message + '). Use Browse File instead.', 'err');
+          closeCamera();
+        }
       }
     }
   }
@@ -1202,7 +1212,13 @@
     const btn = document.getElementById('recVideoBtn');
     if (!isRecording) {
       recordedChunks = [];
-      mediaRecorder = new MediaRecorder(activeStream);
+      let recOpts = {};
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) {
+        recOpts = { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 6000000 };
+      } else if (window.MediaRecorder && MediaRecorder.isTypeSupported('video/webm')) {
+        recOpts = { mimeType: 'video/webm', videoBitsPerSecond: 6000000 };
+      }
+      mediaRecorder = new MediaRecorder(activeStream, recOpts);
       mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
       mediaRecorder.onstop = () => {
         const blob = new Blob(recordedChunks, { type: 'video/webm' });

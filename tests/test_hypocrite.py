@@ -74,7 +74,7 @@ def test_face_detection_and_photo_swap(tmp_path: Path):
     res_path, eng_used = engine.swap_photo(FACE_A, FACE_B, out_png)
     assert res_path.is_file()
     assert res_path.stat().st_size > 10_000
-    assert any(k in eng_used for k in ("Neural InSwapper-128", "Poisson Seamless"))
+    assert any(k in eng_used for k in ("Neural InSwapper", "Poisson Seamless"))
 
     decoded = cv2.imread(str(out_png))
     assert extract_invisible_watermark_bgr(decoded) is not None

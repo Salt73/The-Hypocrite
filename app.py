@@ -89,7 +89,7 @@ def api_status():
     return {
         "gpu": GPU_DISPLAY_NAME,
         "provider": face_engine.hw_label,
-        "neural_ready": face_engine.neural_models_ready(),
+        "neural_ready": face_engine.hd_enhancer_ready(),
         "lan_url": f"http://{_get_lan_ip()}:8765",
     }
 

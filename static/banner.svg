@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050507"/>
+      <stop offset="50%" stop-color="#0b0b0f"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </linearGradient>
+    <radialGradient id="goldGlow" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#d4a650" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#8f6824" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9a722c"/>
+      <stop offset="28%" stop-color="#f0cf88"/>
+      <stop offset="52%" stop-color="#c99b45"/>
+      <stop offset="78%" stop-color="#f4d799"/>
+      <stop offset="100%" stop-color="#876120"/>
+    </linearGradient>
+    <linearGradient id="hairline" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c99b45" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#c99b45" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#f0cf88" stop-opacity="0.85"/>
+      <stop offset="80%" stop-color="#c99b45" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#c99b45" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian Stage Canvas -->
+  <rect width="1200" height="340" rx="14" fill="url(#bgGrad)"/>
+  <rect width="1200" height="340" rx="14" fill="url(#goldGlow)"/>
+  <rect x="1.5" y="1.5" width="1197" height="337" rx="13" fill="none" stroke="#242229" stroke-width="1.5"/>
+  <rect x="14" y="14" width="1172" height="312" rx="9" fill="none" stroke="#c99b45" stroke-opacity="0.22" stroke-width="1"/>
+
+  <!-- Subtle Architectural Grid Lines -->
+  <line x1="80" y1="68" x2="1120" y2="68" stroke="url(#hairline)" stroke-width="0.8" opacity="0.35"/>
+  <line x1="80" y1="272" x2="1120" y2="272" stroke="url(#hairline)" stroke-width="0.8" opacity="0.35"/>
+
+  <!-- Minimalist Dual-Mask Gold Crest (Left-Aligned Emblem) -->
+  <g transform="translate(155, 170)">
+    <circle cx="0" cy="0" r="82" fill="#070709" stroke="url(#goldMetal)" stroke-width="4.5"/>
+    <circle cx="0" cy="0" r="73" fill="none" stroke="#c99b45" stroke-opacity="0.28" stroke-width="1"/>
+
+    <!-- Left Mask (Tragedy / Shadow Half) -->
+    <g transform="translate(-22, 6) rotate(-10)">
+      <path d="M-26,-34 C-26,-48 22,-48 22,-34 L20,10 C18,32 2,46 -3,48 C-10,45 -24,30 -26,10 Z" fill="url(#goldMetal)"/>
+      <path d="M-2,-45 L22,-34 L20,10 C18,32 2,46 -3,48 Z" fill="#070709" fill-opacity="0.86"/>
+      <ellipse cx="-13" cy="-12" rx="7.5" ry="3.2" transform="rotate(8 -13 -12)" fill="#070709"/>
+      <path d="M-16,24 Q-4,12 8,25" fill="none" stroke="#070709" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M-2,24 Q4,18 10,25" fill="none" stroke="url(#goldMetal)" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Right Mask (Comedy / Calculated Smile) -->
+    <g transform="translate(18, -8) rotate(11)">
+      <path d="M-27,-36 C-27,-50 25,-50 25,-36 L23,10 C20,33 3,48 -1,50 C-8,48 -24,33 -27,10 Z" fill="#070709" stroke="url(#goldMetal)" stroke-width="1.6"/>
+      <path d="M-27,-36 C-27,-48 -1,-49 -1,-49 L-1,50 C-9,47 -24,32 -27,10 Z" fill="url(#goldMetal)"/>
+      <ellipse cx="-13" cy="-13" rx="7.8" ry="3.3" transform="rotate(-7 -13 -13)" fill="#070709"/>
+      <ellipse cx="12" cy="-13" rx="7.5" ry="3.1" transform="rotate(7 12 -13)" fill="url(#goldMetal)"/>
+      <path d="M-16,17 Q-1,31 15,17" fill="none" stroke="#070709" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M-1,24 Q8,24 15,17" fill="none" stroke="url(#goldMetal)" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Villainous Typography Block -->
+  <g transform="translate(285, 118)">
+    <text x="0" y="0" fill="#c99b45" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="5.5">
+      LOCAL NEURAL IDENTITY &amp; FORENSIC STUDIO
+    </text>
+    <text x="-2" y="58" fill="url(#goldMetal)" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" letter-spacing="7">
+      THE HYPOCRITE
+    </text>
+    <rect x="0" y="76" width="540" height="1.4" fill="url(#hairline)"/>
+    <text x="0" y="106" fill="#d9d5cc" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="17.5" letter-spacing="0.6">
+      “Every face is merely a borrowed mask. Every voice, an echo waiting for a new master.”
+    </text>
+    <text x="0" y="138" fill="#8b8894" font-family="Consolas, 'Courier New', monospace" font-size="12.5" letter-spacing="1.4">
+      512PX NEURAL SYNTHESIS  ·  OPTICAL-FLOW POSE LOCK  ·  VOICE TIMBRE TRANSFER  ·  UNMASK FORENSICS
+    </text>
+  </g>
+</svg>
