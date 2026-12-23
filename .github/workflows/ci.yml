@@ -40,4 +40,4 @@ jobs:
 
       - name: Run end-to-end automated test suite
         run: |
-          pytest -v tests/test_hypocrite.py
+          python -m pytest -v tests/test_hypocrite.py
